@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Говорящий Матвей</title><meta name="theme-color" content="#4a2d68">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="room">
+<header>
+<h1><span>Говорящий</span><strong>Матвей</strong><i>✦</i></h1>
+<div id="stats">
+<div class="stat"><i data-icon="leg"></i><div>Сытость <b id="sat"></b><div class="track"><div id="satBar"></div></div></div></div>
+<div class="stat"><i data-icon="smile"></i><div>Настроение <b id="joy"></b><div class="track"><div id="joyBar"></div></div></div></div>
+</div>
+<div id="balance"><button id="earn" data-open="play" aria-label="Заработать монеты"><i data-icon="coin"></i><span id="cash"></span><b>+</b></button>
+<button id="music" data-open="music" aria-label="Музыка">♫</button><button id="sound" aria-label="Выключить звук"></button></div>
+</header>
+<button class="device" id="laptop" data-open="music" title="ThinkPad · Музыка" aria-label="ThinkPad — музыка"></button><button class="device" id="fifine" data-open="talk" title="Fifine · Говорить" aria-label="Микрофон Fifine"></button><button class="device" id="computer" data-open="play" title="Компьютер · Играть" aria-label="Компьютер — игры"></button><div id="stage">
+<button id="hero" aria-label="Поговорить с Матвеем"><canvas id="boy"></canvas></button>
+<div id="line" role="status">Бро, там наггетсы по акции!</div>
+</div>
+<nav>
+<button data-open="fridge" class="orange"><i data-icon="burger"></i>Кормить</button>
+<button data-open="shop" class="green"><i data-icon="bag"></i><b>−50%</b>Бегемаг</button>
+<button data-open="talk" class="pink"><i data-icon="mic"></i>Говорить</button>
+<button data-open="wear" class="blue"><i data-icon="shirt"></i>Авито</button>
+<button data-open="play" class="purple"><i data-icon="pad"></i>Играть</button>
+</nav>
+</main>
+<dialog id="modal" aria-labelledby="heading"><div id="top"><h2 id="heading"></h2><button class="close" aria-label="Закрыть" id="close">×</button></div><div id="panel"></div></dialog>
+<script src="three.min.js"></script><script src="model.js"></script><script src="icons.js"></script><script src="tracks.js"></script><script src="game.js"></script>
+</body></html>
+
+
+
