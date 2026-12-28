@@ -1,3 +1,49 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Говорящий Матвей — технические работы</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#7445a7,#24143d 70%);color:#fff7e8;font-family:Arial,sans-serif;text-align:center;padding:24px}.card{max-width:680px;padding:52px 32px;border:3px solid #d5a5ff;border-radius:28px;background:#351f55e8;box-shadow:0 12px 50px #120a24aa}.icon{font-size:64px;margin-bottom:12px}h1{font-size:clamp(2rem,7vw,4.4rem);margin:0 0 16px;color:#ffe45a;text-shadow:0 4px #4c2772}p{font-size:clamp(1.05rem,3vw,1.35rem);line-height:1.5;margin:0;color:#f5eafa}small{display:block;margin-top:24px;color:#cdb4e6}</style></head><body><main class="card"><div class="icon">🛠️</div><h1>Технические работы</h1><p>Скоро вернёмся</p><small>«Говорящий Матвей» готовит новую обнову.</small></main></body></html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Говорящий Матвей</title><meta name="theme-color" content="#4a2d68">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="update.css">
+<link rel="stylesheet" href="sleep.css">
+</head><body>
+<main id="room">
+<div id="decor" aria-hidden="true"><div id="poster"></div></div>
+<div id="night"></div>
+<button id="bed" title="Уложить Лейсика спать" aria-label="Уложить Лейсика спать"><span>☾ Спать</span></button>
+<header>
+<h1><span>Говорящий</span><strong>Матвей</strong><i>✦</i></h1>
+<div id="stats">
+<div class="stat"><i data-icon="leg"></i><div>Сытость <b id="sat"></b><div class="track"><div id="satBar"></div></div></div></div>
+<div class="stat"><i data-icon="smile"></i><div>Настроение <b id="joy"></b><div class="track"><div id="joyBar"></div></div></div></div>
+<button class="stat" id="sleepStat" title="Сон • уложить Лейсика спать">
+<i><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M37 5A27 27 0 1 0 58 44C36 53 17 26 37 5Z" fill="#ffda54" stroke="#291542" stroke-width="4" stroke-linejoin="round"/><path d="m47 9 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#fff19e" stroke="#321954" stroke-width="3" stroke-linejoin="round"/><path d="M11 33Q12 17 26 13" fill="none" stroke="#fff8b6" stroke-width="4" stroke-linecap="round"/></svg></i>
+<div>Сон <b id="sleep"></b><div class="track"><div id="sleepBar"></div></div></div></button>
+</div>
+<div id="balance"><button id="earn" data-open="play" aria-label="Заработать монеты"><i data-icon="coin"></i><span id="cash"></span><b>+</b></button>
+<button id="music" data-open="music" aria-label="Музыка">♫</button><button id="sound" aria-label="Выключить звук"></button></div>
+</header>
+<button class="device" id="laptop" data-open="music" title="ThinkPad · Музыка" aria-label="ThinkPad — музыка"></button><button class="device" id="fifine" data-open="talk" title="Fifine · Говорить" aria-label="Микрофон Fifine"></button><button class="device" id="computer" data-open="play" title="Компьютер · Играть" aria-label="Компьютер — игры"></button><div id="stage">
+<button id="hero" aria-label="Поговорить с Матвеем"><canvas id="boy"></canvas></button>
+<div id="line" role="status">Бро, там наггетсы по акции!</div>
+</div>
+<div id="quilt" aria-hidden="true"></div>
+<div id="dream" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></div>
+<div id="rest"><div>Лейсик спит</div><time id="left"></time><button id="wake" class="action blue">Разбудить</button></div>
+<nav>
+<button data-open="fridge" class="orange"><i data-icon="burger"></i>Кормить</button>
+<button data-open="shop" class="green"><i data-icon="bag"></i><b>−50%</b>Бегемаг</button>
+<button data-open="talk" class="pink"><i data-icon="mic"></i>Говорить</button>
+<button data-open="wear" class="blue"><i data-icon="shirt"></i>Авито</button>
+<button data-open="play" class="purple"><i data-icon="pad"></i>Играть</button>
+<button data-open="phone" class="cyan" aria-label="Телефон HONOR"><i><svg viewBox="0 0 80 80" style="transform:rotate(12deg)"><defs><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#7739ed"/><stop offset="1" stop-color="#42ecff"/></linearGradient></defs><rect x="17" y="3" width="46" height="74" rx="11" fill="#c6ecff" stroke="#291642" stroke-width="5"/><rect x="22" y="8" width="36" height="62" rx="7" fill="url(#glass)" stroke="#311653" stroke-width="3"/><path d="M25 42Q45 21 55 42Q36 32 25 62" fill="#72ffff"/><path d="M35 10h10m-9 54h8" stroke="#301d50" stroke-linecap="round" stroke-width="4"/></svg></i>HONOR</button>
+</nav>
+</main>
+<dialog id="modal" aria-labelledby="heading"><div id="top"><h2 id="heading"></h2><button class="close" aria-label="Закрыть" id="close">×</button></div><div id="panel"></div></dialog>
+<dialog id="phone" aria-label="Телефон HONOR"><div id="screen"><div id="status"><span id="time"></span><i></i><span>▴ 5G ▰</span></div><div id="apps"></div><div id="phoneBar"><button id="back" aria-label="Назад">‹</button><button id="home" aria-label="Домой"></button><button id="off" aria-label="Закрыть телефон">×</button></div></div><div id="brand">HONOR</div></dialog>
+<script src="lines.js"></script><script src="voice/lines.js"></script><script src="three.min.js"></script><script src="model.js"></script><script src="icons.js"></script><script src="tracks.js"></script><script src="game.js"></script>
+<script src="sleep.js"></script><script src="arcade.js"></script><script src="phone.js"></script>
+</body></html>
+
+
+

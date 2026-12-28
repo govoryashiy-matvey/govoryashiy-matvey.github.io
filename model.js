@@ -104,7 +104,7 @@ lock(1,[[.017,1.463,.16],[.162,.934,1.032],[.258,.495,1.129],[.422,.108,.963]],.
 lock(2,[[.076,1.349,.61],[.06,1.003,1.093],[-.026,.556,1.181],[-.166,.061,1.024]],.175,.107)
 let aimX=0,aimY=0,last=0;
 window.addEventListener('pointermove',e=>{aimX=(e.clientX/innerWidth-.5)*.49;aimY=(e.clientY/innerHeight-.5)*.23;last=performance.now()})
-let action='',start=0,talkUntil=0;
+let action='',start=0,talkUntil=0,asleep=false,tired=false;
 function frame(now){
  requestAnimationFrame(frame);if(document.hidden)return;
  const t=now/1000,d=(now-start)/1000,breath=Math.sin(t*2.7),v=Math.min(1,d/.85),amp=Math.sin(Math.PI*v),looking=now-last<2400;
@@ -117,10 +117,18 @@ function frame(now){
  let blink=Math.min(1,Math.abs((t+1.23)%3.76-1.6)*11+.015);
  eyes.forEach((e,i)=>{e.scale.y=blink*(1-.46*chew);brows[i].position.y=.207+wave*.05; sleeves[i].rotation.z=(i?1:-1)*(.175+.018*breath+hop*1.26+(i?wave*(2.1+.24*Math.sin(d*23)):0));sleeves[i].rotation.x=-.064-chew*.61});
  let speaking=now<talkUntil||chew>.05;mouth.visible=speaking;smile.visible=!speaking;mouth.scale.y=.64+.34*Math.sin(t*21);mouth.scale.x=.84+.16*Math.cos(t*14);
+ if(asleep){
+  body.position.y=.026*Math.sin(t*1.7);
+  root.rotation.y=.08;head.rotation.set(.02+.02*Math.sin(t*1.7),.12,-.16);
+  eyes.forEach(e=>e.scale.y=.06);
+  mouth.visible=false;smile.visible=true
+ }else if(tired&&!speaking){
+  head.rotation.x+=.014;eyes.forEach(e=>e.scale.y*=.67)
+ }
  renderer.render(scene,camera)
 }
 requestAnimationFrame(frame);
-return {act(a){action=a;start=performance.now()},speak(ms){talkUntil=performance.now()+ms},wear(c,trim){pant.color.set(c);stripes.forEach(m=>m.visible=!!trim);if(trim)piping.color.set(trim)}}
+return {rest(s,f){asleep=s;tired=f;if(s){action='';talkUntil=0}},act(a){action=a;start=performance.now()},speak(ms){talkUntil=performance.now()+ms},wear(c,trim){pant.color.set(c);stripes.forEach(m=>m.visible=!!trim);if(trim)piping.color.set(trim)}}
 }
 
 function flatMatvey(){
