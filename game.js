@@ -15,7 +15,7 @@ const clothes=[
  ['Спортивки «Огонь»','#c3243c','#fff0b7',120],
  ['Спортивки «Неон»','#6633c4','#dfff39',150]
 ];
-let state={cash:120,sleep:72,sleepClock:Date.now(),nap:null,sat:65,joy:85,fridge:[1,1,0,0,0],owned:[0],look:0,sound:true,best:0,time:Date.now()};
+let state={orders:[],top:0,cash:120,sleep:72,sleepClock:Date.now(),nap:null,sat:65,joy:85,fridge:[1,1,0,0,0],owned:[0],look:0,sound:true,best:0,time:Date.now()};
 const key='matvey-room-v1';
 try{Object.assign(state,JSON.parse(localStorage.getItem(key))||{})}catch{}
 function stats(){
@@ -23,7 +23,7 @@ function stats(){
  for(let a of ['sat','joy']){$(a).textContent=state[a]+'%';$(a+'Bar').style.width=state[a]+'%'}
  $('sound').innerHTML=icon(state.sound?'sound':'mute');
  $('sound').setAttribute('aria-label',state.sound?'Выключить звук':'Включить звук');
- model.wear(...clothes[state.look].slice(1,3));
+ model.wear(...clothes[state.look].slice(1,3),state.top);
  try{localStorage.setItem(key,JSON.stringify(state))}catch{}
 }
 function decay(){let minutes=Math.floor((Date.now()-state.time)/60000);if(minutes>0){state.time+=minutes*60000;state.sat=Math.max(0,state.sat-2*minutes);state.joy=Math.max(0,state.joy-minutes)}stats()}
@@ -68,7 +68,7 @@ function say(msg,move='wave'){
 function cheer(n){state.joy=Math.min(100,state.joy+n);stats()}
 let step=0;
 $('hero').onclick=()=>{cheer(2);step=(step+1)%phrases.length;say(state.sat<15?hungry:phrases[step],['wave','jump','dance'][step%3])};
-$('sound').onclick=()=>{state.sound=!state.sound;if(!state.sound)stopVoice();if(state.nap)player.volume=volume*.18;stats();player.muted=!state.sound;pop()};
+$('sound').onclick=()=>{state.sound=!state.sound;if(!state.sound){stopVoice();stopPurr()}if(state.nap)player.volume=volume*.18;stats();player.muted=!state.sound;pop()};
 function closePanel(){stopLoss();if(activeRound)activeRound.finish(false);cancelRecord();modal.close()}
 $('close').onclick=closePanel;
 modal.oncancel=e=>{e.preventDefault();closePanel()};
@@ -80,49 +80,28 @@ function show(title,html){
 const btn=(text,cmd,theme='green')=>'<button class="action '+theme+'" data-cmd="'+cmd+'">'+text+'</button>';
 function price(n,sale=false){return (sale?'<s>50</s> ':'')+n+coin}
 function money(){return '<div class="cost">'+state.cash+coin+'</div>'}
-function market(mode,note=''){
- const buy=mode==='shop',wear=mode==='wear',list=wear?clothes:foods;
- let html='<div class="listTitle"><span>'+(wear?'Магазин одежды':buy?'Магазин еды':'Сытость '+state.sat+'%')+'</span>'+money()+'</div><div class="rows">';
- if(mode==='fridge'&&!state.fridge.some(Boolean))html+='<p>В холодильнике пусто. Заглянем в Бегемаг?</p>';
- list.forEach(([name,a,b,c],i)=>{
- if(!buy&&!wear&&!state.fridge[i])return;
- let own=state.owned.includes(i),sale=buy&&i===0;
- let item=wear?pants(a,b):icon(a);
- let tag=wear?(own?'В гардеробе':'Купить и надеть'):'+'+c+'% сытости · '+state.fridge[i]+' шт.';
- let button=wear?(state.look===i?'<span class="on">Надето</span>':btn(own?'Надеть':price(c),'wear'+i,own?'blue':'green')):buy?btn(price(b,sale),'buy'+i):btn('Дать','eat'+i,'orange');
- html+='<div class="row '+(sale?'sale':'')+'"><div class="art">'+item+(sale?'<span class="discount">−50%</span>':'')+'</div><div class="desc">'+name+'<small>'+tag+'</small></div>'+button+'</div>'
- });
- html+='</div><div id="notice" role="status"></div><div class="bar">'+(wear?'':btn(buy?'Кормить':'Бегемаг',buy?'fridge':'shop','orange'))+btn('Заработать','play','purple')+'</div>';
- show(wear?'Авито':buy?'Бегемаг':'Холодильник',html);$('notice').textContent=note
-}
-function shopAction(type,i){
- let wear=type==='wear',item=(wear?clothes:foods)[i];
- if(type==='eat'){
- if(state.fridge[i]<1)return;
+function feed(i){
+ const item=foods[i];
+ if(!state.fridge[i])return;
  if(state.sat>=100){$('notice').textContent='Матвей уже сыт. Оставим на потом!';return}
  state.fridge[i]--;state.sat=Math.min(100,state.sat+item[3]);cheer(5);closePanel();
- const snack=document.createElement('div');snack.className='snack';snack.innerHTML=icon(item[1]);$('stage').append(snack);snack.onanimationend=()=>snack.remove();pop(270);say(item[4],'eat');return
- }
- let cost=wear?(state.owned.includes(i)?0:item[3]):item[2];
- if(state.cash<cost){$('notice').textContent='Не хватает монет. Сыграй в «Перевод от мамы»!';pop(110);return}
- state.cash-=cost;pop(790);
- if(wear){if(cost)state.owned.push(i);state.look=i;cheer(6);closePanel();say(styleLines[+!!i],'dance')}
- else{state.fridge[i]++;stats();market('shop','В холодильнике — '+item[0].toLowerCase()+' × '+state.fridge[i])}
+ const snack=document.createElement('div');snack.className='snack';snack.innerHTML=icon(item[1]);$('stage').append(snack);snack.onanimationend=()=>snack.remove();pop(270);say(item[4],'eat')
 }
 function menu(id){
+ if(state.nap||drama)return;
+ if(townAction(id))return;
  stopLoss();
  stopVoice();pop();
  if(id==='play')gameMenu();
  else if(id==='phone')openPhone();
  else if(id==='talk')talkMenu();
  else if(id==='music')musicMenu();
- else market(id)
+
 }
 document.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>menu(el.dataset.open));
 panel.onclick=e=>{
  const cmd=e.target.closest('button')?.dataset.cmd;if(!cmd)return;
- const m=cmd.match(/^(buy|eat|wear)(\d+)$/);
- if(m)return shopAction(m[1],+m[2]);
+ if(cmd.startsWith('eat'))return feed(+cmd.slice(3));
  if(cmd==='catch'||cmd==='fly')return startGame(cmd);
  if(cmd==='record')return record();
  if(cmd==='cancelRec')return cancelRecord();

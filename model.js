@@ -54,6 +54,36 @@ for(let s of [-1,1]){
  oval(arm,skin,-s*.13,-1.253,.13,.09,.15,.089,s*.275);
  let collar=patch(body,0xd3dcf9,[[s*.02,3.17],[s*.226,3.393],[s*.43,3.219],[s*.36,2.97]]);collar.position.z=.851;collar.rotation.y=s*.24;collar.rotation.x=-.115;
 }
+// Clothing layers follow the same shoulder and arm joints as the shirt.
+const uniform=body.children.filter(x=>x!==head&&!sleeves.includes(x)&&x.material!==mat(skin));
+const sets=[];
+for(const [id,color,src] of [[5,0x191821,prints.jacket],[6,0xfffcf4,prints.tee]]){
+ const layer=group(body),arms=[];
+ const m=new T.MeshStandardMaterial({roughness:.92,color});
+ shell(layer,m,[[1.89,0,0],[1.9,.68,.46],[2.12,.707,.475],[2.7,.69,.47],[3.17,.72,.44],[3.28,.6,.35],[3.38,.25,.25]]);
+ if(id===5)shell(layer,m,[[3.25,.4,.375],[3.53,.39,.35],[3.54,.19,.19]]);
+ const map=new T.TextureLoader().load(src);
+ map.colorSpace=T.SRGBColorSpace;
+ const geo=new T.PlaneGeometry(1,1,24,24),a=geo.attributes.position,uv=geo.attributes.uv;
+ for(let j=0;j<a.count;j++){
+  const u=uv.getX(j),v=uv.getY(j),x=(u-.5)*(id===5?1.27:1.04);
+  a.setXYZ(j,x,1.96+v*1.25,.485*Math.sqrt(1-(x/.716)**2)+.012);
+  uv.setXY(j,id===5?.235+u*.53:.20+u*.58,id===5?.085+v*.78:.33+v*.5)
+ }
+ geo.computeVertexNormals();put(layer,geo,new T.MeshStandardMaterial({map,roughness:.92}));
+ for(const joint of sleeves){
+  const arm=group(joint);arms.push(arm);
+  shell(arm,m,[[id===5?-1.16:-.51,.21,.21],[id===5?-.98:-.45,.253,.25],[-.18,.245,.24],[.05,.21,.22],[.15,.095,.105],[.154,0,0]]);
+  if(id===6)oval(arm,skin,0,-.8,0,.165,.53,.17)
+ }
+ sets.push({id,layer,arms})
+}
+function outfit(top){
+ uniform.forEach(o=>o.visible=!top);
+ sleeves.forEach(arm=>arm.children.slice(0,2).forEach(o=>o.visible=!top));
+ sets.forEach(s=>{s.layer.visible=s.id===top;s.arms.forEach(a=>a.visible=s.id===top)})
+}
+outfit(0);
 // Face with softly colored cheeks
 const faceG=new T.SphereGeometry(1,80,54),pos=faceG.attributes.position,cols=[];
 for(let i=0;i<pos.count;i++){
@@ -117,6 +147,13 @@ function frame(now){
  let blink=Math.min(1,Math.abs((t+1.23)%3.76-1.6)*11+.015);
  eyes.forEach((e,i)=>{e.scale.y=blink*(1-.46*chew);brows[i].position.y=.207+wave*.05; sleeves[i].rotation.z=(i?1:-1)*(.175+.018*breath+hop*1.26+(i?wave*(2.1+.24*Math.sin(d*23)):0));sleeves[i].rotation.x=-.064-chew*.61});
  let speaking=now<talkUntil||chew>.05;mouth.visible=speaking;smile.visible=!speaking;mouth.scale.y=.64+.34*Math.sin(t*21);mouth.scale.x=.84+.16*Math.cos(t*14);
+ if(action==='flinch'&&d<.72){
+  const recoil=Math.sin(Math.min(1,d/.72)*Math.PI)**.63;
+  head.rotation.x=.46*recoil;head.rotation.z=-.42*recoil;
+  root.position.x=.34*recoil;body.position.y=-.31*recoil;
+  eyes.forEach(e=>e.scale.y=.035);sleeves.forEach((a,i)=>a.rotation.z=(i?1:-1)*(.18+1.23*recoil));
+  smile.visible=false;mouth.visible=true
+ }else root.position.x=0;
  if(asleep){
   body.position.y=.026*Math.sin(t*1.7);
   root.rotation.y=.08;head.rotation.set(.02+.02*Math.sin(t*1.7),.12,-.16);
@@ -128,12 +165,12 @@ function frame(now){
  renderer.render(scene,camera)
 }
 requestAnimationFrame(frame);
-return {rest(s,f){asleep=s;tired=f;if(s){action='';talkUntil=0}},act(a){action=a;start=performance.now()},speak(ms){talkUntil=performance.now()+ms},wear(c,trim){pant.color.set(c);stripes.forEach(m=>m.visible=!!trim);if(trim)piping.color.set(trim)}}
+return {rest(s,f){asleep=s;tired=f;if(s){action='';talkUntil=0}},act(a){action=a;start=performance.now()},speak(ms){talkUntil=performance.now()+ms},wear(c,trim,top){outfit(top);pant.color.set(c);stripes.forEach(m=>m.visible=!!trim);if(trim)piping.color.set(trim)}}
 }
 
 function flatMatvey(){
  const hero=document.getElementById('hero');
  hero.innerHTML='<svg viewBox="0 0 300 500" style="height:100%" aria-hidden="true"><g stroke="#402735" stroke-width="4" stroke-linejoin="round"><path fill="white" d="M92 443h49v35H79q-6-21 13-35M208 443h-49v35h62q6-21-13-35"/><path id="trousers" d="M97 319h106l7 133h-54l-6-95-6 95H90Z"/><path id="piping" d="M110 336l-6 107m86-107 6 107" stroke-width="6"/><g fill="#ffc7a6"><circle cx="69" cy="331" r="15"/><circle cx="231" cy="331" r="15"/></g><path fill="#f3f5ff" d="M55 315l21-86 54-21h40l54 21 21 86-28 4-17-55 5 69H95l5-69-17 55Z"/><path d="M150 233v98m-31-119-10 34 41-13 41 13-10-34" stroke="#bcc3de" fill="white"/><g fill="#ffc29d"><ellipse cx="150" cy="125" rx="93" ry="92"/><circle cx="61" cy="144" r="14"/><circle cx="239" cy="144" r="14"/></g><path fill="#3c2929" d="M64 156L42 106Q24 77 91 40Q167-15 232 58Q282 84 235 161L214 94L208 127L175 83L166 118L144 90L123 120L116 87L83 123L84 98Z"/><g fill="#2c1e28"><ellipse cx="113" cy="136" rx="12" ry="17"/><ellipse cx="187" cy="136" rx="12" ry="17"/></g><g stroke="none" fill="white"><circle cx="110" cy="130" r="5"/><circle cx="184" cy="130" r="5"/></g><path d="M134 173q16 13 32 0" fill="none" stroke-linecap="round"/><ellipse id="lips" cx="150" cy="178" rx="14" ry="9" fill="#993e45" opacity="0"/></g></svg>';
  const svg=hero.firstChild;svg.animate([{transform:'translateY(0)'},{transform:'translateY(-1%)'},{transform:'translateY(0)'}],{iterations:Infinity,duration:2600});
- return {wear(c,t){document.getElementById('trousers').setAttribute('fill',c);document.getElementById('piping').setAttribute('stroke',t||c)},speak(ms){const m=document.getElementById('lips');m.getAnimations().forEach(a=>a.cancel());if(ms)m.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:235,iterations:Math.ceil(ms/235)})},act(){svg.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'4deg'},{rotate:'0deg'}],{duration:710})}}
+ return {wear(c,t,top){hero.dataset.top=top;document.getElementById('trousers').setAttribute('fill',c);document.getElementById('piping').setAttribute('stroke',t||c)},speak(ms){const m=document.getElementById('lips');m.getAnimations().forEach(a=>a.cancel());if(ms)m.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:235,iterations:Math.ceil(ms/235)})},act(){svg.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'4deg'},{rotate:'0deg'}],{duration:710})}}
 }

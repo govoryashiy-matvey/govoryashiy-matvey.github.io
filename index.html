@@ -6,9 +6,11 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="update.css">
 <link rel="stylesheet" href="sleep.css">
-</head><body>
+<link rel="stylesheet" href="town.css"><link rel="stylesheet" href="events.css"></head><body>
 <main id="room">
 <div id="decor" aria-hidden="true"><div id="poster"></div></div>
+<button id="door" data-open="map" aria-label="Открыть дверь"><span>Выйти ›</span></button>
+<div id="outdoors"><canvas id="actors"></canvas><canvas id="crew"></canvas><div id="counter"></div><div id="receipt"></div><div id="passage"><span>ЗАЛ</span></div><div id="points"></div><div id="travel"></div></div>
 <div id="night"></div>
 <button id="bed" title="Уложить Лейсика спать" aria-label="Уложить Лейсика спать"><span>☾ Спать</span></button>
 <header>
@@ -30,20 +32,18 @@
 <div id="quilt" aria-hidden="true"></div>
 <div id="dream" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></div>
 <div id="rest"><div>Лейсик спит</div><time id="left"></time><button id="wake" class="action blue">Разбудить</button></div>
-<nav>
-<button data-open="fridge" class="orange"><i data-icon="burger"></i>Кормить</button>
-<button data-open="shop" class="green"><i data-icon="bag"></i><b>−50%</b>Бегемаг</button>
+<button id="mobileDoor" data-open="map">Дверь ›</button><div id="bubble" role="status"></div><div id="flash"></div><div id="crate"></div><div id="loot"></div><nav>
 <button data-open="talk" class="pink"><i data-icon="mic"></i>Говорить</button>
-<button data-open="wear" class="blue"><i data-icon="shirt"></i>Авито</button>
+<button data-open="wardrobe" class="blue"><i data-icon="shirt"></i>Шкаф</button>
 <button data-open="play" class="purple"><i data-icon="pad"></i>Играть</button>
 <button data-open="phone" class="cyan" aria-label="Телефон HONOR"><i><svg viewBox="0 0 80 80" style="transform:rotate(12deg)"><defs><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#7739ed"/><stop offset="1" stop-color="#42ecff"/></linearGradient></defs><rect x="17" y="3" width="46" height="74" rx="11" fill="#c6ecff" stroke="#291642" stroke-width="5"/><rect x="22" y="8" width="36" height="62" rx="7" fill="url(#glass)" stroke="#311653" stroke-width="3"/><path d="M25 42Q45 21 55 42Q36 32 25 62" fill="#72ffff"/><path d="M35 10h10m-9 54h8" stroke="#301d50" stroke-linecap="round" stroke-width="4"/></svg></i>HONOR</button>
 </nav>
 </main>
 <dialog id="modal" aria-labelledby="heading"><div id="top"><h2 id="heading"></h2><button class="close" aria-label="Закрыть" id="close">×</button></div><div id="panel"></div></dialog>
 <dialog id="phone" aria-label="Телефон HONOR"><div id="screen"><div id="status"><span id="time"></span><i></i><span>▴ 5G ▰</span></div><div id="apps"></div><div id="phoneBar"><button id="back" aria-label="Назад">‹</button><button id="home" aria-label="Домой"></button><button id="off" aria-label="Закрыть телефон">×</button></div></div><div id="brand">HONOR</div></dialog>
-<script src="lines.js"></script><script src="voice/lines.js"></script><script src="three.min.js"></script><script src="model.js"></script><script src="icons.js"></script><script src="tracks.js"></script><script src="game.js"></script>
+<script src="lines.js"></script><script src="voice/lines.js"></script><script src="three.min.js"></script><script src="prints.js"></script><script src="model.js"></script><script src="icons.js"></script><script src="tracks.js"></script><script src="game.js"></script>
 <script src="sleep.js"></script><script src="arcade.js"></script><script src="phone.js"></script>
-</body></html>
+<script src="qr.js"></script><script src="cast.js"></script><script src="actors.js"></script><script src="ride.js"></script><script src="town.js"></script><script src="events.js"></script></body></html>
 
 
 

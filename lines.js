@@ -2,4 +2,5 @@ const phrases=['Бро, там наггетсы по акции!','Ты виде
 const hungry='Я бы сейчас съел маффин!';
 const foodLines=['Вдвое дешевле, вдвое вкуснее!','У меня шоколад на носу?','Шеф, ещё порцию!','Чебу… пицца!','Хрустит на весь район!'];
 const styleLines=['Готов к урокам!','Вот это стиль!'];
-if(typeof module!=='undefined') module.exports=[...phrases,hungry,...foodLines,...styleLines];
+const emptyLine='Блять! Нихуя нету!';
+if(typeof module!=='undefined') module.exports=[...phrases,hungry,...foodLines,...styleLines,emptyLine];

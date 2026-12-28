@@ -46,6 +46,7 @@ function useEnergy(amount){
  state.sleep=Math.max(0,state.sleep-amount);drawSleep();stats()
 }
 function toggleSleep(){
+ if(room.dataset.place){$('line').textContent='Посплю дома!';return}
  const wasResting=!!state.nap;
  updateSleep();
  if(wasResting&&!state.nap)return;

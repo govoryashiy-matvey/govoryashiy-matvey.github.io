@@ -26,8 +26,10 @@ function portrait(i){return '<img class="avatar" alt="" src="media/'+contacts[i]
 function go(place,i){
  clearApp();route=place;phone.dataset.view=place;
  if(place==='home'){
-  apps.innerHTML='<div id="bigClock"></div><div id="today"></div><div id="launch"><button id="openMax"><img src="media/max.jpg" alt="">MAX</button><button id="openHamster"><img src="media/hamster.jpg" alt="">Хамстер<br>Комбат</button></div>';
-  $('openMax').onclick=()=>go('splash');$('openHamster').onclick=()=>go('video');updateClock()
+  apps.innerHTML='<div id="bigClock"></div><div id="today"></div><div id="launch"><button id="openMax"><img src="media/max.jpg" alt="">MAX</button><button id="openHamster"><img src="media/hamster.jpg" alt="">Хамстер<br>Комбат</button><button id="openAvito"><span class="dots"></span>Авито</button></div>';
+  $('openAvito').onclick=()=>go('avito');$('openMax').onclick=()=>go('splash');$('openHamster').onclick=()=>go('video');updateClock()
+ }else if(place==='code'){showCode()
+ }else if(place==='avito'){avito()
  }else if(place==='splash'){
   const img=new Image();img.id='splash';img.alt='Загрузка MAX';
   img.onload=()=>{if(img.isConnected)loading=setTimeout(()=>go('contacts'),2000)};
@@ -62,7 +64,7 @@ function go(place,i){
 function openPhone(){phone.showModal();go('home');clockTimer=setInterval(updateClock,1000)}
 function closePhone(){clearApp();clearInterval(clockTimer);phone.close()}
 $('home').onclick=()=>go('home');
-$('back').onclick=()=>route==='home'?closePhone():go(route==='chat'?'contacts':'home');
+$('back').onclick=()=>route==='home'?closePhone():go(route==='chat'?'contacts':route==='code'?'avito':'home');
 $('off').onclick=closePhone;
 phone.oncancel=e=>{e.preventDefault();closePhone()};
 phone.onclick=e=>{if(e.target===phone)closePhone()};
